@@ -1,0 +1,197 @@
+-- STRUX HUB - VERSÃO FINAL ATUALIZADA 🩸
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+local Minimized = true
+local SavedCheckpoint = nil
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "STRUX_HUB_OFFICIAL"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Container Principal
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(0, 210, 0, 45)
+Container.Position = UDim2.new(0.4, 0, 0.3, 0)
+Container.BackgroundTransparency = 1
+Container.Active = true
+Container.Draggable = true
+Container.Parent = ScreenGui
+
+-- Fundo PRETO PURO
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(1, -10, 1, -10)
+MainFrame.Position = UDim2.new(0, 5, 0, 5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BackgroundTransparency = 0
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = Container
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 8)
+MainCorner.Parent = MainFrame
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Text = "STRUX HUB V2👿"
+Title.Size = UDim2.new(1, -70, 0, 28)
+Title.Position = UDim2.new(0, 10, 0, 3)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 15
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+-- Footer (ATUALIZADO CONFORME SOLICITADO)
+local Footer = Instance.new("TextLabel")
+Footer.Text = "By Strux7 - TikTok"
+Footer.Size = UDim2.new(1, 0, 0, 15)
+Footer.Position = UDim2.new(0, 0, 1, -12)
+Footer.BackgroundTransparency = 1
+Footer.TextColor3 = Color3.fromRGB(150, 150, 150)
+Footer.Font = Enum.Font.GothamSemibold
+Footer.TextSize = 8
+Footer.Visible = false
+Footer.Parent = MainFrame
+
+-- Minimize Button
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 24, 0, 24)
+MinBtn.Position = UDim2.new(1, -30, 0, 4)
+MinBtn.Text = "+"
+MinBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+MinBtn.Font = Enum.Font.GothamBlack
+MinBtn.TextSize = 16
+MinBtn.Parent = MainFrame
+
+local BtnCorner1 = Instance.new("UICorner")
+BtnCorner1.CornerRadius = UDim.new(0, 6)
+BtnCorner1.Parent = MinBtn
+
+-- Scrolling Frame
+local ScrollFrame = Instance.new("ScrollingFrame")
+ScrollFrame.Size = UDim2.new(1, -10, 1, -55)
+ScrollFrame.Position = UDim2.new(0, 5, 0, 32)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.ScrollBarThickness = 3
+ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+ScrollFrame.Visible = false
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 640) 
+ScrollFrame.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollFrame
+UIListLayout.Padding = UDim.new(0, 5)
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function CreateButton(txt, callback)
+    local btn = Instance.new("TextButton")
+    btn.Text = txt
+    btn.Size = UDim2.new(0, 175, 0, 32)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.Parent = ScrollFrame
+    local cor = Instance.new("UICorner")
+    cor.CornerRadius = UDim.new(0, 5)
+    cor.Parent = btn
+    btn.MouseButton1Click:Connect(function() callback(btn) end)
+    return btn
+end
+
+--- LISTA DE BOTÕES ---
+CreateButton("Fly GUI", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fly-gui-v3-78856"))() end)
+CreateButton("Swim", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Simple-Swim-Toggle-76799"))() end)
+CreateButton("Vfx By Strux", function() 
+    local l = game:GetService("Lighting") 
+    l.ClockTime = 14 l.Brightness = 2 l.ExposureCompensation = 0.5 
+end)
+CreateButton("Tptool", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Teleport-Tools-34066"))() end)
+CreateButton("Anti-Fling", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Anti-fling-73205"))() end)
+
+-- WALKSPEED (CENTRALIZADO)
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.PlaceholderText = "WalkSpeed"
+SpeedInput.Size = UDim2.new(0, 175, 0, 32)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SpeedInput.TextColor3 = Color3.fromRGB(0, 0, 0)
+SpeedInput.Font = Enum.Font.GothamBold
+SpeedInput.TextSize = 12
+SpeedInput.Text = ""
+SpeedInput.Parent = ScrollFrame
+
+local SpeedCorner = Instance.new("UICorner")
+SpeedCorner.CornerRadius = UDim.new(0, 5)
+SpeedCorner.Parent = SpeedInput
+
+SpeedInput.FocusLost:Connect(function(enter)
+    if enter then
+        local num = tonumber(SpeedInput.Text)
+        if num and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = num
+            SpeedInput.Text = "Vel: " .. num
+            task.wait(1.5)
+            SpeedInput.Text = ""
+        end
+    end
+end)
+
+CreateButton("Marcar Checkpoint", function(self)
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        SavedCheckpoint = LocalPlayer.Character.HumanoidRootPart.CFrame
+        local old = self.Text
+        self.Text = "Checkpoint Salvo!"
+        task.delay(1.5, function() self.Text = old end)
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    if SavedCheckpoint then
+        local hrp = char:WaitForChild("HumanoidRootPart", 5)
+        if hrp then task.wait(0.7); hrp.CFrame = SavedCheckpoint end
+    end
+end)
+
+CreateButton("Double Jump", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Double-Jump-40532"))() end)
+CreateButton("Emote Gui", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Emote-Gui-75782"))() end)
+CreateButton("VFly & Noclip", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-VFly-gui-and-noclip-78112"))() end)
+CreateButton("Super Ring Parts V8", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Natural-Disaster-Survival-super-ring-v8-49420"))() end)
+CreateButton("Anti-Afk", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-ANTI-AFK-UNIVERSAL-85358"))() end)
+
+-- BALLOON VOLTOU
+CreateButton("Ballon (NaturalDisaster)", function() 
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Free-CLIENTSIDED-Balloon-Giver!_175"))() 
+end)
+
+-- BOTÃO TIKTOK
+local TikTokBtn = CreateButton("Siga @Strux no tiktok.", function(self)
+    setclipboard("https://www.tiktok.com/@strux.7?_r=1&_t=ZS-936qwllz8cB")
+    local old = self.Text
+    self.Text = "Link Copiado! 🔗"
+    task.delay(2, function() self.Text = old end)
+end)
+TikTokBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+TikTokBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+--- LÓGICA MINIMIZAR ---
+MinBtn.MouseButton1Click:Connect(function()
+    Minimized = not Minimized
+    if Minimized then
+        ScrollFrame.Visible = false
+        Footer.Visible = false
+        Container:TweenSize(UDim2.new(0, 210, 0, 45), "Out", "Quart", 0.3, true)
+        MinBtn.Text = "+"
+    else
+        Container:TweenSize(UDim2.new(0, 210, 0, 280), "Out", "Quart", 0.3, true)
+        task.wait(0.2)
+        ScrollFrame.Visible = true
+        Footer.Visible = true
+        MinBtn.Text = "–"
+    end
+end)
